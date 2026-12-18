@@ -66,9 +66,11 @@ Other models with the same vendor ID very likely work; reports welcome (include
 
 **Old firmware:** early units ran an Android-based screen firmware (USB `18d1:2d03`,
 "Android Open Accessory"). That firmware uses a different protocol and is not supported; it
-needs a one-time update with the manufacturer's Windows app first. See the companion project
-[tryx-kanali-linux](https://github.com/nateindahood/tryx-kanali-linux), which also has a guide for
-doing that update from Linux via a Windows VM.
+needs a one-time update with the manufacturer's Windows app (KANALI) first. Flashing firmware is
+risky, so the safest route is TRYX's official one: run the update on a PC running Windows natively.
+If that isn't an option, the companion project
+[tryx-kanali-linux](https://github.com/nateindahood/tryx-kanali-linux) has a guide for doing it
+from Linux via a Windows VM, as a riskier fallback at your own risk.
 
 ## Install
 
