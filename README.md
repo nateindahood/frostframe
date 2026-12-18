@@ -6,8 +6,7 @@
 > this problem myself and wanted it fixed.
 >
 > I'm releasing it for free under the [MIT License](LICENSE) to give back to the community, in
-> case it helps others who run into the same problem. Contributions from both humans and AI are
-> welcome. Because most of the code was written with AI, please keep that in mind when you
+> case it helps others who run into the same problem. Because most of the code was written with AI, please keep that in mind when you
 > use it, review it, or report a problem.
 
 **Control AIO cooler LCD screens natively on Linux.** Upload your own GIFs, videos and images,
@@ -61,8 +60,7 @@ Bus 001 Device 007: ID 391a:1011 RK PANO
 ```
 
 **Tested:** Panorama 360 ARGB (`391a:1011`), screen firmware v2.0.6 / app v2.0.4.
-Other models with the same vendor ID very likely work; reports welcome (include
-`frostframe doctor` and `frostframe info` output).
+Other models with the same vendor ID very likely work, but are untested.
 
 **Old firmware:** early units ran an Android-based screen firmware (USB `18d1:2d03`,
 "Android Open Accessory"). That firmware uses a different protocol and is not supported; it
@@ -173,7 +171,8 @@ them a repeat count (e.g. `:3`) so each one stays up a little longer.
 - **Fan and pump settings only matter if the fans/pump are wired to the cooler.** If
   `frostframe cooler` shows 0 RPM, they're probably on motherboard headers; control them in the
   BIOS or with your motherboard's Linux tools instead.
-- **Firmware updates** aren't supported. They use the manufacturer's tools.
+- **Firmware updates** aren't supported, and never will be. See
+  [Firmware is off-limits](#firmware-is-off-limits).
 - **Black screen?** The screen is set to play a file that's no longer on it. `frostframe files`
   (or the GUI) points this out; pick another file to play.
 - **Never send the device's "Reboot" system command** (not exposed by frostframe): on current
@@ -205,8 +204,19 @@ documented in [docs/PROTOCOL.md](docs/PROTOCOL.md).
 
 ## Contributing
 
-Bug reports and device reports are very welcome. `python3 -m unittest discover -s tests` runs
-the offline tests.
+`python3 -m unittest discover -s tests` runs the offline tests.
+
+### Firmware is off-limits
+
+frostframe will never flash, update, back up, restore or otherwise modify the cooler's
+firmware, and I won't merge pull requests that add anything of the kind. Beyond reading the
+version number the screen reports, frostframe stays away from the firmware entirely. It also
+deliberately leaves out the device's system commands (such as "Reboot"), since on current
+firmware they can leave the screen stuck in its flashing mode.
+
+Too much can go wrong when firmware is involved, and I'm not comfortable having frostframe touch
+it. For anything firmware-related, use TRYX's approved, official method: their KANALI app on a
+PC running Windows natively.
 
 ## License
 

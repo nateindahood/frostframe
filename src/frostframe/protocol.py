@@ -135,7 +135,9 @@ COOLER_STATUS = {1: ("fan_rpm", "uint", None), 2: ("pump_rpm", "uint", None)}
 # The device also accepts system commands (request 450). They are deliberately left out:
 # on the tested firmware its "Reboot" command restarts the screen into its Rockchip flashing
 # (loader) mode, where it stays until the PC's power supply is switched off and on.
-# See docs/PROTOCOL.md.
+# See docs/PROTOCOL.md. Project policy: frostframe never flashes, updates, backs up or
+# otherwise modifies the firmware, so don't add these or any firmware commands
+# (README, "Firmware is off-limits").
 
 # ---------------------------------------------------------------- packets ---
 # Request: header (1) + one body field. Response: header (1) + error (2) + one body field.
