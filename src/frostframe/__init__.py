@@ -1,3 +1,3 @@
 """frostframe: control AIO cooler LCD screens on Linux."""
 
-__version__ = "0.6.1"
+__version__ = "0.6.2"
