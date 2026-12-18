@@ -841,12 +841,12 @@ def main(argv=None):
     s.add_argument("mode", choices=["smart", "fixed"])
     s.add_argument("percent", type=int, nargs="?")
     s.add_argument("--curve", help="smart mode curve, e.g. 30:30,50:50,70:80,85:100 (°C:%%)")
-    s.add_argument("--force", action="store_true", help="allow speeds below %d%%" % FAN_MIN_SAFE)
+    s.add_argument("--force", action="store_true", help="allow speeds below %d%%%%" % FAN_MIN_SAFE)
     s.set_defaults(func=cmd_fan)
 
     s = sub.add_parser("pump", help="pump speed (only if the pump is connected to the cooler)")
     s.add_argument("percent", type=int)
-    s.add_argument("--force", action="store_true", help="allow speeds below %d%%" % PUMP_MIN_SAFE)
+    s.add_argument("--force", action="store_true", help="allow speeds below %d%%%%" % PUMP_MIN_SAFE)
     s.set_defaults(func=cmd_pump)
 
     s = sub.add_parser("playlist", help="playlists of clips (played by the background service)")
