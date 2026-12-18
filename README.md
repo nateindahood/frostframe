@@ -62,6 +62,12 @@ Bus 001 Device 007: ID 391a:1011 RK PANO
 **Tested:** Panorama 360 ARGB (`391a:1011`), screen firmware v2.0.6 / app v2.0.4.
 Other models with the same vendor ID very likely work, but are untested.
 
+**Newer firmware:** frostframe is built around firmware v2.0.6. Most people update the firmware once
+(off the old Android firmware) and never again, so if you install a newer firmware through TRYX's
+software, you may run into problems the rest of us don't. If that happens, please
+[open an issue](https://github.com/nateindahood/frostframe/issues/new/choose) with your firmware
+version (shown by `frostframe doctor`) so it can be checked and fixed.
+
 **Old firmware:** early units ran an Android-based screen firmware (USB `18d1:2d03`,
 "Android Open Accessory"). That firmware uses a different protocol and is not supported; it
 needs a one-time update with the manufacturer's Windows app (KANALI) first. Flashing firmware is
@@ -96,7 +102,7 @@ you still need the udev rule from `packaging/`.
 | Command | What it does |
 |---|---|
 | `frostframe gui [--page media\|playlists\|display\|cooler]` | Graphical interface |
-| `frostframe info` | Model, firmware, serial, screen size |
+| `frostframe info [--show-serial]` | Model, firmware, screen size (serial number hidden unless `--show-serial`) |
 | `frostframe files` | Media on the screen (▶ = playing) |
 | `frostframe upload FILE [--play]` | Convert (ffmpeg) and upload a GIF, MP4, PNG or JPEG (path or library file name) |
 | `frostframe library [add FILE... \| path]` | Your local media folder |
@@ -118,7 +124,7 @@ you still need the udev rule from `packaging/`.
 | `frostframe monitor` | Keep readings live (or use the service) |
 | `frostframe fan fixed 60` · `frostframe fan smart` · `frostframe pump 80` | Cooler settings |
 | `frostframe cooler` | Fan/pump settings and RPM |
-| `frostframe dump` | All device settings as JSON |
+| `frostframe dump [--show-serial]` | All device settings as JSON (serial number and chip ID hidden unless `--show-serial`) |
 
 Upload options: `--fit fill` (crop to fill, default), `--fit fit` (letterbox), `--fit stretch`,
 `--seconds N` (videos are cut to the first 60 s by default; `--seconds 0` for no limit; every

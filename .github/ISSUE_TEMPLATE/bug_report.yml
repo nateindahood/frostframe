@@ -1,0 +1,54 @@
+name: Problem report
+description: Something isn't working with frostframe or your cooler's screen
+body:
+  - type: markdown
+    attributes:
+      value: |
+        > [!IMPORTANT]
+        > **Updated your cooler's firmware?** frostframe is built and tested on screen firmware **v2.0.6**.
+        > Most of us update the firmware once (off the old Android firmware) and never again, so if you've
+        > installed a newer firmware through TRYX's software, you may run into problems the rest of us
+        > don't. Please still report them, with your firmware version, so they can be checked and fixed.
+        >
+        > frostframe never changes the firmware itself, and firmware updates are out of scope. See
+        > [Firmware is off-limits](https://github.com/nateindahood/frostframe#firmware-is-off-limits).
+  - type: input
+    id: firmware
+    attributes:
+      label: Screen firmware version
+      description: Shown by `frostframe doctor` ("talking to the screen ... firmware ..."). If frostframe can't reach the screen, write "unknown".
+      placeholder: v2.0.6
+    validations:
+      required: true
+  - type: dropdown
+    id: updated
+    attributes:
+      label: Have you updated the firmware since you started using frostframe?
+      options:
+        - "No"
+        - "Yes"
+        - Not sure
+    validations:
+      required: true
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened?
+      description: What you did, what you expected, and what happened instead. Include any error message.
+    validations:
+      required: true
+  - type: textarea
+    id: doctor
+    attributes:
+      label: Output of `frostframe doctor`
+      description: |
+        Run it in a terminal and paste the whole output. It doesn't include your serial number.
+        If `frostframe doctor` itself fails, paste the error it shows instead, plus the output of `python3 --version`.
+      render: text
+    validations:
+      required: true
+  - type: input
+    id: system
+    attributes:
+      label: Linux distribution and desktop
+      placeholder: e.g. Pop!_OS 24.04, GNOME
