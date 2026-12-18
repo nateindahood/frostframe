@@ -3,6 +3,7 @@
 import argparse
 import json
 import os
+import platform
 import shutil
 import signal
 import sys
@@ -88,6 +89,17 @@ def open_device(args):
     return Device(getattr(args, "device", None))
 
 
+# Unique per-device identifiers, hidden by default so output can be pasted into an issue safely
+PRIVATE_DEVICE_FIELDS = ("serial_number", "chip_id")
+HIDDEN = "(hidden, add --show-serial to see it)"
+
+
+def hide_private(info, show):
+    if show:
+        return info
+    return {k: (HIDDEN if k in PRIVATE_DEVICE_FIELDS and v else v) for k, v in info.items()}
+
+
 def jsonable(obj):
     if isinstance(obj, bytes):
         return obj.decode("utf-8", "replace")
@@ -146,7 +158,7 @@ def progress_bar(done, total):
 
 def cmd_info(args):
     with open_device(args) as dev:
-        info = dev.hello()
+        info = hide_private(dev.hello(), args.show_serial)
         sysc = dev.sys_config()
         out = sysc.get("output", {})
         print("Product:        %s" % info.get("product_name", "?"))
@@ -718,7 +730,7 @@ def cmd_cooler(args):
 
 def cmd_dump(args):
     with open_device(args) as dev:
-        out = {"device_info": dev.device_info(), "sys_config": dev.sys_config(),
+        out = {"device_info": hide_private(dev.device_info(), args.show_serial), "sys_config": dev.sys_config(),
                "user_config": dev.user_config(), "run_config": dev.run_config(),
                "cooler_config": dev.cooler_config(), "cooler_status": dev.cooler_status()}
     print(json.dumps(jsonable(out), indent=2, ensure_ascii=False))
@@ -733,6 +745,8 @@ def cmd_gui(args):
 
 
 def cmd_doctor(args):
+    # Printed first, before anything that can fail, so a report always has them
+    print("· frostframe %s, Python %s, %s" % (__version__, platform.python_version(), platform.platform()))
     ok = True
     devs = find_devices()
     if not devs:
@@ -751,6 +765,8 @@ def cmd_doctor(args):
             with open_device(args) as dev:
                 info = dev.device_info()
                 print("✔ talking to the screen: %s firmware %s" % (info.get("product_name"), info.get("firmware_version")))
+                if info.get("app_version"):
+                    print("· screen app %s" % info.get("app_version"))
                 wanted = playing_files(dev.user_config().get("work", {}))
                 fl = dev.file_list()
                 on_device = {os.path.basename(f.get("path", "")) for k in ("media", "presets") for f in fl.get(k, [])}
@@ -760,6 +776,10 @@ def cmd_doctor(args):
                         ok = False
         except DeviceError as e:
             print("✘ %s" % e)
+            ok = False
+        except Exception as e:  # e.g. a reply frostframe can't read (newer firmware?): report it, don't crash
+            print("✘ unexpected reply from the screen (%s: %s). Please include this output in your report."
+                  % (type(e).__name__, e))
             ok = False
     return 0 if ok else 1
 
@@ -775,7 +795,10 @@ def main(argv=None):
     s = sub.add_parser("gui", help="open the graphical interface")
     s.add_argument("--page", choices=["media", "playlists", "display", "cooler"], help="tab to open")
     s.set_defaults(func=cmd_gui)
-    sub.add_parser("info", help="show device information").set_defaults(func=cmd_info)
+    s = sub.add_parser("info", help="show device information")
+    s.add_argument("--show-serial", action="store_true",
+                   help="show the serial number (hidden by default so the output is safe to share)")
+    s.set_defaults(func=cmd_info)
     sub.add_parser("doctor", help="check setup and permissions").set_defaults(func=cmd_doctor)
     sub.add_parser("files", help="list media on the screen").set_defaults(func=cmd_files)
 
@@ -865,7 +888,10 @@ def main(argv=None):
     sub.add_parser("stop", help="stop playlists/automation (manual mode)").set_defaults(func=cmd_stop)
 
     sub.add_parser("cooler", help="show fan/pump config and RPM").set_defaults(func=cmd_cooler)
-    sub.add_parser("dump", help="print all device settings as JSON").set_defaults(func=cmd_dump)
+    s = sub.add_parser("dump", help="print all device settings as JSON")
+    s.add_argument("--show-serial", action="store_true",
+                   help="include the serial number and chip ID (hidden by default so the output is safe to share)")
+    s.set_defaults(func=cmd_dump)
 
     args = p.parse_args(argv)
     try:

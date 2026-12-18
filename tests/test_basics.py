@@ -180,5 +180,107 @@ class CliValidationTests(unittest.TestCase):
             self.assertNotIn("nonexistent", self.err.getvalue(), argv)   # refused before opening
 
 
+class PrivacyTests(unittest.TestCase):
+    """info and dump hide the serial number and chip ID unless --show-serial is given."""
+
+    INFO = {"product_name": "PANO", "firmware_version": "v2.0.6", "app_version": "v2.0.4",
+            "os_name": "Linux", "os_version": "5.1", "serial_number": "SN-SECRET-123",
+            "serial_number_locked": True, "chip_id": "CHIP-SECRET-456"}
+
+    class FakeDevice:
+        node = "/dev/usb/lp0"
+
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *exc):
+            return False
+
+        def hello(self):
+            return dict(PrivacyTests.INFO)
+
+        device_info = hello
+
+        def sys_config(self):
+            return {"output": {"width": 2240, "height": 1080}}
+
+        def storage_status(self):
+            return {"available_bytes": 1e9}
+
+        user_config = run_config = cooler_config = cooler_status = lambda self: {}
+
+    def run_cli(self, *argv):
+        import contextlib
+        import io
+        from unittest import mock
+        out = io.StringIO()
+        with mock.patch.object(cli, "open_device", lambda args: self.FakeDevice()), \
+                contextlib.redirect_stdout(out):
+            cli.main(list(argv))
+        return out.getvalue()
+
+    def test_hidden_by_default(self):
+        for cmd in ("info", "dump"):
+            text = self.run_cli(cmd)
+            self.assertNotIn("SECRET", text, cmd)
+            self.assertIn("v2.0.6", text, cmd)  # the firmware version is still shown
+
+    def test_show_serial_reveals_them(self):
+        self.assertIn("SN-SECRET-123", self.run_cli("info", "--show-serial"))
+        text = self.run_cli("dump", "--show-serial")
+        self.assertIn("SN-SECRET-123", text)
+        self.assertIn("CHIP-SECRET-456", text)
+
+
+class DoctorTests(unittest.TestCase):
+    """doctor must finish and stay readable even when the screen's replies can't be decoded."""
+
+    def run_doctor(self, device):
+        import contextlib
+        import io
+        from unittest import mock
+        out = io.StringIO()
+        with mock.patch.object(cli, "find_devices", lambda: [("/dev/usb/lp0", "1011", "PANO")]), \
+                mock.patch.object(cli.os, "access", lambda *a: True), \
+                mock.patch.object(cli, "open_device", lambda args: device), \
+                contextlib.redirect_stdout(out):
+            code = cli.main(["doctor"])
+        return code, out.getvalue()
+
+    class BrokenDevice(PrivacyTests.FakeDevice):
+        def __init__(self, fail_on):
+            self.fail_on = fail_on
+
+        def device_info(self):
+            if self.fail_on == "device_info":
+                raise ValueError("truncated field 5")
+            return dict(PrivacyTests.INFO)
+
+        def user_config(self):
+            return {"work": {}}
+
+        def file_list(self):
+            raise KeyError("media")
+
+    def test_versions_come_first(self):
+        _code, text = self.run_doctor(self.BrokenDevice("device_info"))
+        first = text.splitlines()[0]
+        self.assertIn("frostframe %s" % cli.__version__, first)
+        self.assertIn("Python", first)
+
+    def test_unreadable_first_reply_is_reported_not_raised(self):
+        code, text = self.run_doctor(self.BrokenDevice("device_info"))
+        self.assertEqual(code, 1)
+        self.assertIn("unexpected reply from the screen (ValueError: truncated field 5)", text)
+        self.assertIn("ffmpeg", text)  # the other checks still ran
+
+    def test_firmware_version_shown_even_if_a_later_reply_fails(self):
+        code, text = self.run_doctor(self.BrokenDevice("file_list"))
+        self.assertEqual(code, 1)
+        self.assertIn("firmware v2.0.6", text)
+        self.assertIn("KeyError", text)
+        self.assertNotIn("SECRET", text)
+
+
 if __name__ == "__main__":
     unittest.main()
